@@ -13,7 +13,11 @@ include 'config.php';
         </button>
 
         <div class="overflow-y-auto">
-            <img id="modalImage" src="" class="w-full h-64 md:h-[400px] object-cover hidden" alt="Post Header">
+            <div id="modalMediaContainer">
+                <img id="modalImage" src="" class="w-full h-64 md:h-[400px] object-cover hidden" alt="Post Header">
+                <div id="modalEmbed" class="w-full hidden bg-black aspect-video"></div>
+            </div>
+
             <div class="p-8 md:p-12">
                 <span id="modalCategory" class="bg-blue-100 text-blue-700 px-4 py-1.5 rounded-full text-xs font-black uppercase tracking-widest">Category</span>
                 <h2 id="modalTitle" class="text-3xl md:text-4xl font-black text-gray-900 mt-6 mb-4 leading-tight">Title</h2>
@@ -49,23 +53,35 @@ include 'config.php';
                 while ($post = mysqli_fetch_assoc($posts_query)):
                 ?>
                     <div class="bg-white rounded-[2rem] border border-gray-100 overflow-hidden hover:shadow-xl hover:-translate-y-1 transition-all duration-300 group flex flex-col">
-                        <div class="relative h-40 bg-gray-100 overflow-hidden">
-                            <?php if(!empty($post['image_path'])): ?>
+                        
+                        <div class="relative h-48 bg-gray-900 overflow-hidden">
+                            <?php if(!empty($post['embed_link'])): ?>
+                                <div class="w-full h-full opacity-80 group-hover:opacity-100 transition-opacity pointer-events-none scale-110 origin-center">
+                                    <style> iframe { width: 100% !important; height: 100% !important; border: none; } </style>
+                                    <?php echo $post['embed_link']; ?>
+                                </div>
+                                <div class="absolute inset-0 bg-black/20 flex items-center justify-center">
+                                    <div class="bg-white/20 backdrop-blur-md p-3 rounded-full text-white">
+                                        <svg xmlns="http://www.w3.org/2000/svg" class="h-8 w-8" fill="currentColor" viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg>
+                                    </div>
+                                </div>
+                            <?php elseif(!empty($post['image_path'])): ?>
                                 <img src="uploads/<?php echo $post['image_path']; ?>" class="w-full h-full object-cover group-hover:scale-110 transition duration-500">
                             <?php else: ?>
-                                <div class="w-full h-full flex items-center justify-center text-gray-300 bg-gray-50 uppercase text-[10px] font-bold">No Image</div>
+                                <div class="w-full h-full flex items-center justify-center text-gray-300 bg-gray-50 uppercase text-[10px] font-bold tracking-widest">No Media</div>
                             <?php endif; ?>
-                            <div class="absolute top-3 left-3 bg-white/90 backdrop-blur px-3 py-1 rounded-full text-[9px] font-black text-blue-600 uppercase">
+
+                            <div class="absolute top-3 left-3 bg-blue-600 text-white px-3 py-1 rounded-full text-[9px] font-black uppercase shadow-lg">
                                 <?php echo htmlspecialchars($post['category']); ?>
                             </div>
                         </div>
                         
-                        <div class="p-5 flex flex-col flex-1">
-                            <h4 class="font-bold text-gray-800 mb-2 line-clamp-2 leading-snug"><?php echo htmlspecialchars($post['title']); ?></h4>
+                        <div class="p-6 flex flex-col flex-1">
+                            <h4 class="font-bold text-gray-800 mb-2 line-clamp-2 leading-tight group-hover:text-blue-700 transition-colors"><?php echo htmlspecialchars($post['title']); ?></h4>
                             <p class="text-[11px] text-gray-400 mb-4"><?php echo date('F d, Y', strtotime($post['created_at'])); ?></p>
                             
-                            <button onclick='openModal(<?php echo json_encode($post); ?>)' class="mt-auto w-full py-2.5 bg-blue-50 text-blue-700 rounded-xl text-xs font-black hover:bg-blue-600 hover:text-white transition-colors">
-                                VIEW DETAILS
+                            <button onclick='openModal(<?php echo json_encode($post); ?>)' class="mt-auto w-full py-3 bg-gray-900 text-white rounded-xl text-[10px] font-black tracking-widest hover:bg-blue-700 transition-all active:scale-95">
+                                OPEN POST
                             </button>
                         </div>
                     </div>
@@ -77,7 +93,7 @@ include 'config.php';
     else:
     ?>
         <div class="text-center py-32 bg-gray-50 rounded-[3rem] border-2 border-dashed border-gray-200">
-            <p class="text-gray-400 font-bold text-xl uppercase tracking-widest">No archived posts found</p>
+            <p class="text-gray-400 font-bold text-xl uppercase tracking-widest text-center">No archived posts found</p>
         </div>
     <?php endif; ?>
 </div>
@@ -86,17 +102,24 @@ include 'config.php';
     function openModal(post) {
         const modal = document.getElementById('postModal');
         const img = document.getElementById('modalImage');
+        const embed = document.getElementById('modalEmbed');
         
         document.getElementById('modalTitle').innerText = post.title;
         document.getElementById('modalCategory').innerText = post.category;
         document.getElementById('modalDate').innerText = "Published on " + post.created_at;
         document.getElementById('modalContent').innerText = post.content;
 
-        if(post.image_path) {
+        // Reset display
+        img.classList.add('hidden');
+        embed.classList.add('hidden');
+        embed.innerHTML = "";
+
+        if(post.embed_link && post.embed_link.trim() !== "") {
+            embed.innerHTML = post.embed_link;
+            embed.classList.remove('hidden');
+        } else if(post.image_path) {
             img.src = 'uploads/' + post.image_path;
             img.classList.remove('hidden');
-        } else {
-            img.classList.add('hidden');
         }
 
         modal.classList.remove('hidden');
@@ -106,16 +129,14 @@ include 'config.php';
 
     function closeModal() {
         const modal = document.getElementById('postModal');
+        const embed = document.getElementById('modalEmbed');
+        embed.innerHTML = ""; // Stop video from playing in background
         modal.classList.add('hidden');
         modal.classList.remove('flex');
         document.body.style.overflow = 'auto';
     }
 
-    // Close modal when clicking outside of it
     window.onclick = function(e) {
         if (e.target.id == 'postModal') closeModal();
     }
 </script>
-
-</body>
-</html>
