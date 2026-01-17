@@ -1,5 +1,8 @@
-<?php include 'header.php'; ?>
-<?php include 'config.php'; ?>
+<?php 
+session_start();
+include 'header.php'; 
+include 'config.php'; 
+?>
 
 <div class="container mx-auto py-12 px-6">
     <div class="mb-10 border-b pb-4">
