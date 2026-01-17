@@ -31,7 +31,12 @@
                 <a href="index.php" class="hover:text-blue-300 transition">Home</a>
                 <a href="archive.php" class="hover:text-blue-300 transition">Archive</a>
                 
-                <a href="admin.php" class="bg-white text-blue-900 px-5 py-2.5 rounded-xl hover:bg-yellow-400 transition shadow-lg">Admin Login</a>
+                <?php if (isset($_SESSION['admin_logged_in'])): ?>
+                    <a href="admin.php" class="hover:text-blue-300 transition">Dashboard</a>
+                    <a href="logout.php" class="bg-red-500 text-white px-5 py-2.5 rounded-xl hover:bg-red-600 transition shadow-lg">Logout</a>
+                <?php else: ?>
+                    <a href="adminlogin.php" class="bg-white text-blue-900 px-5 py-2.5 rounded-xl hover:bg-yellow-400 transition shadow-lg">Admin Login</a>
+                <?php endif; ?>
             </div>
         </div>
     </nav>

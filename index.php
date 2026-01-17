@@ -1,4 +1,5 @@
 <?php
+session_start();
 include 'config.php';
 
 // --- 1. FETCH CAROUSEL POSTS ---
