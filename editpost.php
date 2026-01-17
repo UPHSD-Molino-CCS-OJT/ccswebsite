@@ -1,4 +1,9 @@
 <?php
+session_start();
+if (!isset($_SESSION['admin_logged_in'])) {
+    header("Location: adminlogin.php");
+    exit();
+}
 include 'config.php';
 
 // Check if ID exists to avoid errors
