@@ -1,5 +1,7 @@
 // Edit Post page
 document.addEventListener('DOMContentLoaded', async function() {
+    requireAuth();
+    
     // Get post ID from URL query parameter
     const urlParams = new URLSearchParams(window.location.search);
     const postId = urlParams.get('id');
@@ -57,7 +59,7 @@ async function updatePost() {
     const formData = new FormData(document.getElementById('edit-post-form'));
     
     try {
-        const response = await fetch(`/api/posts/${postId}`, {
+        const response = await authenticatedFetch(`/api/posts/${postId}`, {
             method: 'PUT',
             body: formData
         });

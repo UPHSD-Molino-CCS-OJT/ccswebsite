@@ -1,5 +1,6 @@
 // Manage Posts page
 document.addEventListener('DOMContentLoaded', function() {
+    requireAuth();
     loadPosts();
     
     // Setup filter form
@@ -125,7 +126,7 @@ async function deletePost(postId) {
     }
     
     try {
-        const response = await fetch(`/api/posts/${postId}`, {
+        const response = await authenticatedFetch(`/api/posts/${postId}`, {
             method: 'DELETE'
         });
         

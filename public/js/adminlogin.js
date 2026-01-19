@@ -26,7 +26,7 @@ document.addEventListener('DOMContentLoaded', function() {
             if (response.ok) {
                 // Store token or session info if needed
                 localStorage.setItem('authToken', result.token);
-                window.location.href = '/admin.html';
+                window.location.href = '/admindashboard.html';
             } else {
                 errorMessage.textContent = result.message || 'Invalid credentials';
                 errorMessage.classList.remove('hidden');

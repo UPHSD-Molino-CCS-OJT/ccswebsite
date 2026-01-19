@@ -1,5 +1,7 @@
 // Admin page - Create new post
 document.addEventListener('DOMContentLoaded', function() {
+    requireAuth();
+    
     const form = document.getElementById('create-post-form');
     
     form.addEventListener('submit', async function(e) {
@@ -8,7 +10,7 @@ document.addEventListener('DOMContentLoaded', function() {
         const formData = new FormData(form);
         
         try {
-            const response = await fetch('/api/posts', {
+            const response = await authenticatedFetch('/api/posts', {
                 method: 'POST',
                 body: formData
             });

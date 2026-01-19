@@ -1,11 +1,17 @@
 // Admin Dashboard - Load statistics and recent activity
 document.addEventListener('DOMContentLoaded', async function() {
+    requireAuth();
     await loadDashboardData();
 });
 
 async function loadDashboardData() {
     try {
-        const response = await fetch('/api/dashboard/stats');
+        const response = await authenticatedFetch('/api/dashboard/stats');
+        
+        if (!response.ok) {
+            throw new Error('Failed to fetch dashboard data');
+        }
+        
         const data = await response.json();
         
         // Update statistics
@@ -16,7 +22,7 @@ async function loadDashboardData() {
         // Populate categories
         const categoryList = document.getElementById('category-list');
         categoryList.innerHTML = '';
-        data.categories.forEach(cat => {
+        (data.categories || []).forEach(cat => {
             const div = document.createElement('div');
             div.className = 'flex items-center justify-between p-4 bg-gray-50 rounded-2xl';
             div.innerHTML = `
@@ -29,7 +35,7 @@ async function loadDashboardData() {
         // Populate recent activity
         const recentActivity = document.getElementById('recent-activity');
         recentActivity.innerHTML = '';
-        data.recentPosts.forEach(post => {
+        (data.recentPosts || []).forEach(post => {
             const div = document.createElement('div');
             div.className = 'flex items-start gap-4';
             const postDate = new Date(post.created_at);
