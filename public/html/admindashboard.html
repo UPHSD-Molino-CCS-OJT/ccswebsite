@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Dashboard - CCS Admin</title>
+</head>
+<body class="bg-gray-100 flex">
+
+    <!-- Sidebar will be injected here -->
+    <div id="sidebar-container"></div>
+
+    <div class="flex-1 ml-64 p-10">
+        <div class="mb-8">
+            <h1 class="text-3xl font-black text-gray-800">Website Dashboard</h1>
+            <p class="text-gray-500 font-medium">Overview of your published content and statistics.</p>
+        </div>
+
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-6 mb-10">
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2">Total Published</p>
+                    <h3 id="total-posts" class="text-4xl font-black text-blue-600">0</h3>
+                    <p class="text-sm text-gray-500 mt-2 font-medium">Active posts on website</p>
+                </div>
+                <i class="fas fa-file-alt absolute -bottom-4 -right-4 text-8xl text-gray-50 opacity-50"></i>
+            </div>
+
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2">Featured Stories</p>
+                    <h3 id="featured-posts" class="text-4xl font-black text-yellow-500">0</h3>
+                    <p class="text-sm text-gray-500 mt-2 font-medium">Carousel/Pinned items</p>
+                </div>
+                <i class="fas fa-star absolute -bottom-4 -right-4 text-8xl text-gray-50 opacity-50"></i>
+            </div>
+
+            <div class="bg-white p-8 rounded-3xl shadow-sm border border-gray-100 relative overflow-hidden">
+                <div class="relative z-10">
+                    <p class="text-xs font-black uppercase text-gray-400 tracking-widest mb-2">Video & Embeds</p>
+                    <h3 id="embed-posts" class="text-4xl font-black text-red-500">0</h3>
+                    <p class="text-sm text-gray-500 mt-2 font-medium">Interactive content</p>
+                </div>
+                <i class="fas fa-play-circle absolute -bottom-4 -right-4 text-8xl text-gray-50 opacity-50"></i>
+            </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-8">
+            <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+                <h4 class="text-lg font-black text-gray-800 mb-6 flex items-center gap-2">
+                    <i class="fas fa-tags text-blue-500"></i> Content by Category
+                </h4>
+                <div id="category-list" class="space-y-4">
+                    <!-- Categories will be populated here -->
+                </div>
+            </div>
+
+            <div class="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8">
+                <h4 class="text-lg font-black text-gray-800 mb-6 flex items-center gap-2">
+                    <i class="fas fa-history text-green-500"></i> Recent Activity
+                </h4>
+                <div id="recent-activity" class="space-y-6">
+                    <!-- Recent posts will be populated here -->
+                </div>
+                <a href="/manageposts.html" class="block text-center mt-8 text-sm font-black text-blue-600 hover:underline">View All Posts →</a>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/admindashboard.js"></script>
+</body>
+</html>
