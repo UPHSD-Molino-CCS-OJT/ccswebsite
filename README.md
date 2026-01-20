@@ -55,7 +55,7 @@ Import the provided database.sql file.
 Edit config.php with your credentials:
 
 PHP
-$conn = mysqli_connect("localhost", "root", "password", "ccs_portal");
+$conn = mysqli_connect("localhost", "root", "password", "ccsblogs");
 Setup Uploads:
 
 Ensure the uploads/ folder exists and has write permissions.
