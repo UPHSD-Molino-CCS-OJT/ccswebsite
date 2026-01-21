@@ -19,6 +19,10 @@ const postSchema = new mongoose.Schema({
         type: String,
         default: null
     },
+    cloudinary_id: {
+        type: String,
+        default: null
+    },
     is_special: {
         type: Boolean,
         default: false
