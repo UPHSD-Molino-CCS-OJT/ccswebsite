@@ -96,6 +96,15 @@ authenticatedFetch('/api/posts', {
 })
 ```
 
+### Vercel Deployment
+Deploy to Vercel for production hosting:
+1. **Setup:** Requires external MySQL database (PlanetScale, Railway, etc.)
+2. **Configure:** Set environment variables in Vercel dashboard
+3. **Deploy:** `vercel` command or connect GitHub repo for auto-deployment
+4. **Important:** File uploads need cloud storage (Vercel Blob/S3) - local uploads don't persist on serverless
+
+See [VERCEL_DEPLOYMENT.md](../VERCEL_DEPLOYMENT.md) for complete deployment guide.
+
 ## Common Pitfalls
 
 1. **Do NOT modify files in `php-backup/`** - This is archived legacy code
@@ -104,6 +113,7 @@ authenticatedFetch('/api/posts', {
 4. **Token expiry:** If getting 401 errors, check if token expired or `authToken` is missing from localStorage
 5. **Component load order:** Component scripts (sidebar.js, header.js) must load BEFORE page-specific scripts
 6. **Embed links:** Posts with `embed_link` are social media embeds - they display differently than regular posts
+7. **Vercel file uploads:** `uploads/` directory is ephemeral on Vercel - implement cloud storage for production
 
 ## Key Files to Reference
 
