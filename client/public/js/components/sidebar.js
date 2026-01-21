@@ -8,7 +8,7 @@ async function loadSidebar() {
     }
     
     try {
-        const response = await fetch('/html/components/sidebar.html');
+        const response = await fetch('/components/sidebar.html');
         const html = await response.text();
         sidebarContainer.innerHTML = html;
         

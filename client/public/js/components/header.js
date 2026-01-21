@@ -7,7 +7,7 @@ async function loadHeader() {
     }
     
     try {
-        const response = await fetch('/html/components/header.html');
+        const response = await fetch('/components/header.html');
         const html = await response.text();
         headerContainer.innerHTML = html;
         
