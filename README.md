@@ -182,4 +182,4 @@ Authorization: Bearer <your-token>
 
 ## 📄 License
 
-ISC
+MIT
