@@ -59,7 +59,7 @@ function createPostCard(post) {
             </div>
         `;
     } else if (post.image_path) {
-        mediaHtml = `<img src="/uploads/${post.image_path}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="${escapeHtml(post.title)}">`;
+        mediaHtml = `<img src="${post.image_path}" class="w-full h-full object-cover group-hover:scale-110 transition duration-500" alt="${escapeHtml(post.title)}">`;
     } else {
         mediaHtml = `<div class="w-full h-full flex items-center justify-center text-gray-300 bg-gray-50 uppercase text-[10px] font-bold tracking-widest">No Media</div>`;
     }

@@ -43,7 +43,7 @@ async function loadPostData(postId) {
         
         // Show current image if exists
         if (post.image_path) {
-            document.getElementById('current-image').src = `/uploads/${post.image_path}`;
+            document.getElementById('current-image').src = post.image_path;
             document.getElementById('current-image-container').classList.remove('hidden');
         }
         

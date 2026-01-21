@@ -74,7 +74,7 @@ function renderPosts(posts) {
                 </div>
             `;
         } else if (post.image_path) {
-            previewHtml = `<img src="/uploads/${post.image_path}" class="w-16 h-16 object-cover rounded-lg shadow-sm group-hover:scale-105 transition">`;
+            previewHtml = `<img src="${post.image_path}" class="w-16 h-16 object-cover rounded-lg shadow-sm group-hover:scale-105 transition">`;
         } else {
             previewHtml = `<div class="w-16 h-16 bg-gray-100 rounded-lg flex items-center justify-center text-[10px] text-gray-400 border border-dashed">No Media</div>`;
         }

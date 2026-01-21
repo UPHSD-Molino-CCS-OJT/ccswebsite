@@ -39,7 +39,7 @@ function loadFeaturedPosts(posts) {
         slide.className = 'min-w-full snap-center';
         
         const imageHtml = post.image_path ? 
-            `<div class="md:w-1/2 h-80 md:h-auto"><img src="/uploads/${post.image_path}" class="w-full h-full object-cover"></div>` : '';
+            `<div class="md:w-1/2 h-80 md:h-auto"><img src="${post.image_path}" class="w-full h-full object-cover"></div>` : '';
         
         const widthClass = post.image_path ? 'md:w-1/2' : 'w-full';
         
@@ -67,7 +67,7 @@ function loadLatestPosts(posts) {
         postCard.className = 'bg-white rounded-[2.5rem] border border-gray-100 p-4 hover:shadow-2xl hover:-translate-y-2 transition-all duration-500 group';
         
         const imageHtml = post.image_path ? 
-            `<img src="/uploads/${post.image_path}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">` :
+            `<img src="${post.image_path}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">` :
             `<div class="w-full h-full bg-gray-100 flex items-center justify-center text-gray-300 italic">No Image</div>`;
         
         const postDate = new Date(post.created_at);
@@ -124,7 +124,7 @@ function loadHappenings(posts) {
             card.className = 'group relative aspect-[4/5] rounded-[2.5rem] overflow-hidden shadow-xl bg-gray-200';
             
             const imageHtml = post.image_path ? 
-                `<img src="/uploads/${post.image_path}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">` : '';
+                `<img src="${post.image_path}" class="w-full h-full object-cover group-hover:scale-110 transition duration-700">` : '';
             
             card.innerHTML = `
                 ${imageHtml}
@@ -153,7 +153,7 @@ function openModal(post) {
     document.getElementById('modalContent').innerText = post.content;
 
     if(post.image_path) {
-        img.src = '/uploads/' + post.image_path;
+        img.src = post.image_path;
         img.classList.remove('hidden');
     } else { 
         img.classList.add('hidden'); 
