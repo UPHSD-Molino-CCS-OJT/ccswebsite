@@ -16,9 +16,9 @@ app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
 // Static files
-app.use(express.static('public'));
-app.use('/uploads', express.static('uploads'));
-app.use('/images', express.static('images'));
+app.use(express.static(path.join(__dirname, '..', 'public')));
+app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
+app.use('/images', express.static(path.join(__dirname, '..', 'images')));
 
 // API Routes
 app.use('/api/auth', authRoutes);
@@ -27,35 +27,35 @@ app.use('/api/dashboard', dashboardRoutes);
 
 // Serve HTML files for main routes
 app.get('/', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'html', 'index.html'));
+    res.sendFile(path.join(__dirname, '..', 'public', 'html', 'index.html'));
 });
 
 app.get('/admin.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'html', 'admin.html'));
+    res.sendFile(path.join(__dirname, '..', 'public', 'html', 'admin.html'));
 });
 
 app.get('/admindashboard.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'html', 'admindashboard.html'));
+    res.sendFile(path.join(__dirname, '..', 'public', 'html', 'admindashboard.html'));
 });
 
 app.get('/adminlogin.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'html', 'adminlogin.html'));
+    res.sendFile(path.join(__dirname, '..', 'public', 'html', 'adminlogin.html'));
 });
 
 app.get('/archive.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'html', 'archive.html'));
+    res.sendFile(path.join(__dirname, '..', 'public', 'html', 'archive.html'));
 });
 
 app.get('/editpost.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'html', 'editpost.html'));
+    res.sendFile(path.join(__dirname, '..', 'public', 'html', 'editpost.html'));
 });
 
 app.get('/manageposts.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'html', 'manageposts.html'));
+    res.sendFile(path.join(__dirname, '..', 'public', 'html', 'manageposts.html'));
 });
 
 app.get('/index.html', (req, res) => {
-    res.sendFile(path.join(__dirname, 'public', 'html', 'index.html'));
+    res.sendFile(path.join(__dirname, '..', 'public', 'html', 'index.html'));
 });
 
 // 404 handler
@@ -72,15 +72,20 @@ app.use((err, req, res, next) => {
     });
 });
 
-// Start server
-const PORT = process.env.PORT || 3000;
-app.listen(PORT, () => {
-    console.log(`
+// Export the Express app for Vercel
+module.exports = app;
+
+// For local development
+if (require.main === module) {
+    const PORT = process.env.PORT || 3000;
+    app.listen(PORT, () => {
+        console.log(`
 ╔════════════════════════════════════════════╗
 ║   CCS Website Server                       ║
 ║   🚀 Server running on port ${PORT}           ║
 ║   📁 http://localhost:${PORT}                 ║
 ║   🔐 Environment: ${process.env.NODE_ENV || 'development'}              ║
 ╚════════════════════════════════════════════╝
-    `);
-});
+        `);
+    });
+}
