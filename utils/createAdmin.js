@@ -1,6 +1,6 @@
 const mongoose = require('mongoose');
 const bcrypt = require('bcryptjs');
-const Admin = require('../models/Admin');
+const Admin = require('../server/models/Admin');
 require('dotenv').config();
 
 async function createAdmin() {
@@ -14,9 +14,8 @@ async function createAdmin() {
         // Check if admin already exists
         const existingAdmin = await Admin.findOne({ username });
         if (existingAdmin) {
-            console.log('⚠️ Admin already exists!');
-            await mongoose.disconnect();
-            return;
+            console.log('⚠️ Admin already exists! Deleting and recreating with new password hash...');
+            await Admin.deleteOne({ username });
         }
         
         const hashedPassword = await bcrypt.hash(password, 10);

@@ -1,5 +1,5 @@
 const mongoose = require('mongoose');
-const Post = require('../models/Post');
+const Post = require('../server/models/Post');
 require('dotenv').config();
 
 // Data from ccsblogs.sql
