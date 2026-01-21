@@ -6,9 +6,9 @@ require('dotenv').config();
 const app = express();
 
 // Import routes
-const authRoutes = require('./routes/auth');
-const postsRoutes = require('./routes/posts');
-const dashboardRoutes = require('./routes/dashboard');
+const authRoutes = require('../routes/auth');
+const postsRoutes = require('../routes/posts');
+const dashboardRoutes = require('../routes/dashboard');
 
 // Middleware
 app.use(cors());
