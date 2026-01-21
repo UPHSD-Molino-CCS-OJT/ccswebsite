@@ -77,37 +77,56 @@ npm run dev
 npm start
 ```
 
-The api/
-│   └── index.js            # Main Express server (Vercel-optimized)
-├── config/
-│   └── database.js         # MongoDB connection configuration
-├── models/
-│   ├── Admin.js            # Admin Mongoose schema
-│   └── Post.js             # Post Mongoose schema
-├── middleware/
-│   ├── auth.js             # JWT authentication middleware
-│   └── upload.js           # Multer file upload configuration
-├── routes/
-│   ├── auth.js             # Authentication routes
-│   ├── posts.js            # Posts CRUD routes
-│   └── dashboard.js        # Dashboard statistics routes
+## 📁 Project Structure
+
+```
+ccswebsite/
+├── client/                     # Frontend (static files)
+│   ├── public/
+│   │   ├── css/               # Stylesheets
+│   │   ├── js/                # Client-side JavaScript
+│   │   │   ├── components/    # Reusable JS components
+│   │   │   └── utils/         # Utility functions
+│   │   └── images/            # Static images (logos, etc.)
+│   │
+│   └── views/                  # HTML templates
+│       ├── index.html
+│       ├── admin.html
+│       ├── admindashboard.html
+│       ├── adminlogin.html
+│       ├── archive.html
+│       ├── editpost.html
+│       └── manageposts.html
+│
+├── server/                     # Backend
+│   ├── config/
+│   │   └── db.js              # MongoDB connection
+│   │
+│   ├── models/                 # Mongoose schemas
+│   │   ├── Admin.js
+│   │   └── Post.js
+│   │
+│   ├── routes/                 # Express routes
+│   │   ├── auth.routes.js
+│   │   ├── posts.routes.js
+│   │   └── dashboard.routes.js
+│   │
+│   ├── middleware/             # Custom middleware
+│   │   ├── auth.middleware.js
+│   │   └── upload.middleware.js
+│   │
+│   ├── app.js                  # Express app setup
+│   └── server.js               # Server entry point
+│
+├── uploads/                    # Uploaded images directory
 ├── utils/
-│   ├── createAdmin.js      # Script to create admin account
-│   └── migrateData.js      # Script to migrate sample data
-├── public/
-│   ├── html/               # HTML templates
-│   └── js/                 # Client-side JavaScript
-├── uploads/                # Uploaded images directory
-├── images/                 # Static images (logos, etc.)
-├── package.json            # Dependencies
-├── vercel.json             # Vercel deployment config
-└── .env html/               # HTML templates
-│   └── js/                 # Client-side JavaScript
-├── uploads/                # Uploaded images directory
-├── images/                 # Static images (logos, etc.)
-├── server.js              # Main Express server
-├── package.json           # Dependencies
-└── .env                   # Environment variables
+│   ├── createAdmin.js          # Script to create admin account
+│   └── migrateData.js          # Script to migrate sample data
+├── .env                        # Environment variables
+├── .gitignore
+├── package.json                # Dependencies
+├── vercel.json                 # Vercel deployment config
+└── README.md
 ```
 
 ## 🔌 API Endpoints
