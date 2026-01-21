@@ -15,9 +15,8 @@ app.use(cors());
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
-// Static files - serve client/public and uploads
+// Static files - serve client/public
 app.use(express.static(path.join(__dirname, '..', 'client', 'public')));
-app.use('/uploads', express.static(path.join(__dirname, '..', 'uploads')));
 
 // Serve component HTML files
 app.use('/components', express.static(path.join(__dirname, '..', 'client', 'views', 'components')));
