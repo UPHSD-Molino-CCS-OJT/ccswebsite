@@ -1,13 +1,16 @@
 # CCS Website - AI Coding Agent Instructions
 
 ## Project Overview
-This is a College of Computer Studies department portal featuring a blog/announcement system. The project was migrated from PHP to Node.js/Express with a MySQL database. The `php-backup/` directory contains the legacy codebase and should NOT be modified.
+This is a College of Computer Studies department portal featuring a blog/announcement system. The project was migrated from PHP to Node.js/Express with MongoDB database. The `php-backup/` directory contains the legacy codebase and should NOT be modified.
 
 ## Architecture & Data Flow
 
 ### Backend (Node.js/Express)
-- **Entry point:** `server.js` - Express server with route registration and static file serving
-- **Database:** MySQL connection pool in `config/database.js` - uses promisified mysql2 for async/await
+- **Entry point:** `api/index.js` - Express server with route registration and static file serving (Vercel-optimized structure)
+- **Database:** MongoDB with Mongoose ODM in `config/database.js` - uses async/await for all operations
+- **Models:** Mongoose schemas in `models/` directory
+  - `Admin.js` - Admin user schema with username/password
+  - `Post.js` - Blog post schema with title, category, content, image_path, is_special, embed_link
 - **Authentication:** JWT-based auth with bcrypt password hashing
   - Middleware in `middleware/auth.js` validates Bearer tokens
   - Token stored in client `localStorage` as `authToken`
@@ -23,18 +26,20 @@ This is a College of Computer Studies department portal featuring a blog/announc
   - `getAuthToken()`, `isAuthenticated()`, `requireAuth()`
 - **Page structure:** Each page has matching HTML (`public/html/*.html`) and JS (`public/js/*.js`) files
 
-### Database Schema (MySQL)
-**Tables:**
-- `admins` - id, username, password (bcrypt hashed)
-- `posts` - id, title, category, content, image_path, created_at, **is_special** (featured flag), **embed_link** (Facebook/YouTube iframes)
+### Database Schema (MongoDB/Mongoose)
+**Collections:**
+- `admins` - _id (ObjectId), username (unique), password (bcrypt hashed), createdAt, updatedAt
+- `posts` - _id (ObjectId), title, category, content, image_path, is_special (Boolean), embed_link, createdAt, updatedAt
 
 **Categories:** Announcement, Event, Happenings, Photo Gallery
+
+**Important:** Use `_id` for document IDs (not `id`). Mongoose automatically creates timestamps when `timestamps: true` is set.
 
 ## Critical Patterns & Conventions
 
 ### 1. Post Display Logic (Home Page)
 The home page (`/api/posts/home`) uses specific filtering:
-- **Featured carousel:** Posts where `is_special = 1`
+- **Featured carousel:** Posts where `is_special = true`
 - **Latest posts:** Regular posts excluding featured, Photo Gallery, Happenings, and posts with `embed_link`
 - **Happenings grid:** Photo Gallery, Happenings categories OR posts with `embed_link` (social media embeds)
 
@@ -75,17 +80,15 @@ npm start    # Production mode
 
 ### Create Admin Account
 ```bash
-# Generate password hash
-node -e "const bcrypt = require('bcryptjs'); console.log(bcrypt.hashSync('yourPassword', 10));"
-
-# Then insert into database:
-# INSERT INTO admins (username, password) VALUES ('admin', '<hashed-password>');
+# Use the provided utility script
+node utils/createAdmin.js
 ```
 
 ### Database Setup
-1. Import `ccsblogs.sql` into MySQL
-2. Configure `.env` with DB credentials (DB_HOST, DB_USER, DB_PASSWORD, DB_NAME)
+1. Set up MongoDB (local or Atlas)
+2. Configure `.env` with `MONGODB_URI`
 3. Ensure JWT_SECRET is set for token signing
+4. Run `node utils/createAdmin.js` to create initial admin
 
 ### Testing Authentication
 Access protected endpoints by including token in header:
@@ -98,12 +101,13 @@ authenticatedFetch('/api/posts', {
 
 ### Vercel Deployment
 Deploy to Vercel for production hosting:
-1. **Setup:** Requires external MySQL database (PlanetScale, Railway, etc.)
-2. **Configure:** Set environment variables in Vercel dashboard
+1. **Setup:** Requires MongoDB Atlas or external MongoDB host
+2. **Configure:** Set environment variables in Vercel dashboard (MONGODB_URI, JWT_SECRET)
 3. **Deploy:** `vercel` command or connect GitHub repo for auto-deployment
 4. **Important:** File uploads need cloud storage (Vercel Blob/S3) - local uploads don't persist on serverless
 
 See [VERCEL_DEPLOYMENT.md](../VERCEL_DEPLOYMENT.md) for complete deployment guide.
+See [MONGODB_MIGRATION.md](docs/MONGODB_MIGRATION.md) for database migration details.
 
 ## Common Pitfalls
 
@@ -114,29 +118,29 @@ See [VERCEL_DEPLOYMENT.md](../VERCEL_DEPLOYMENT.md) for complete deployment guid
 5. **Component load order:** Component scripts (sidebar.js, header.js) must load BEFORE page-specific scripts
 6. **Embed links:** Posts with `embed_link` are social media embeds - they display differently than regular posts
 7. **Vercel file uploads:** `uploads/` directory is ephemeral on Vercel - implement cloud storage for production
+8. **MongoDB IDs:** Use `_id` (ObjectId) not `id` - Mongoose automatically converts to strings in JSON
 
 ## Key Files to Reference
 
-- **Route patterns:** `routes/posts.js` lines 1-80 (filtering, pagination, CRUD operations)
+- **Route patterns:** `routes/posts.js` (Mongoose queries, filtering, CRUD operations)
+- **Models:** `models/Admin.js`, `models/Post.js` (Mongoose schemas)
 - **Auth implementation:** `docs/AUTH_FIX.md` (detailed auth flow explanation)
 - **Component system:** `docs/COMPONENTS.md`, `docs/IMPLEMENTATION_SUMMARY.md`
-- **Database connection:** `config/database.js` (connection pool setup)
+- **Database connection:** `config/database.js` (MongoDB connection)
 - **Upload config:** `middleware/upload.js` (file validation rules)
+- **Migration guide:** `docs/MONGODB_MIGRATION.md` (MySQL to MongoDB migration)
 
 ## Environment Variables (.env)
 ```
 PORT=3000
-DB_HOST=localhost
-DB_USER=root
-DB_PASSWORD=
-DB_NAME=ccsblogs
+MONGODB_URI=mongodb://localhost:27017/ccsblogs
 JWT_SECRET=<random-secret-key>
 JWT_EXPIRE=7d
 MAX_FILE_SIZE=5242880
 ```
 
 ## Tech Stack
-- **Backend:** Node.js, Express 4, mysql2 (with promises), JWT, bcryptjs, multer
+- **Backend:** Node.js, Express 4, Mongoose (MongoDB ODM), JWT, bcryptjs, multer
 - **Frontend:** Vanilla JavaScript (ES6+), Tailwind CSS via CDN (@tailwindcss/browser@4)
-- **Database:** MySQL/MariaDB
+- **Database:** MongoDB with Mongoose ODM
 - **Dev tools:** nodemon
