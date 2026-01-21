@@ -1,126 +1,185 @@
-CCS Admin & News Management System
-A sleek, high-performance web application designed for the College of Computing Studies to manage announcements, event archives, and social media integration with a modern, responsive UI.
+# CCS Website - Node.js Backend
 
-✨ Features
-Public Portal
-📰 Dynamic News Feed - Real-time display of campus updates and announcements.
+A full-stack web application for the College of Computer Studies department portal, built with Node.js, Express, and MySQL.
 
-📂 Smart Archive System - Organized history filterable by year with glassmorphism UI.
+## 🚀 Features
 
-🎥 Rich Media Embeds - Native support for YouTube, Facebook, and external interactive content.
+- **Content Management**: Full CRUD operations for blog posts and announcements
+- **Authentication**: JWT-based admin authentication system
+- **File Uploads**: Image upload support with validation
+- **Categories & Filters**: Organize posts by categories and dates
+- **Featured Posts**: Carousel system for special announcements
+- **Archive System**: Year-based post organization
+- **Dashboard Analytics**: Statistics and insights for admins
 
-modal View - Detailed post viewing without page reloads for a seamless experience.
+## 📋 Prerequisites
 
-📱 Ultra-Responsive - Optimized for mobile, tablet, and desktop viewing.
+- Node.js (v14 or higher)
+- MySQL (v5.7 or higher)
+- npm or yarn
 
-Admin Dashboard
-📊 Website Statistics - Real-time counters for total posts, featured stories, and media content.
+## 🛠️ Installation
 
-📝 Pro Content Creator - Full-featured editor with image uploading and embed code support.
+1. **Clone the repository or navigate to project directory**
+   ```bash
+   cd c:\Programming_Projects\ccswebsite
+   ```
 
-📌 Featured Pining - One-click "Special Announcement" toggle to highlight priority news.
+2. **Install dependencies**
+   ```bash
+   npm install
+   ```
 
-🛠️ Post Management - Complete CRUD (Create, Read, Update, Delete) capabilities.
+3. **Configure environment variables**
+   - Edit the `.env` file with your database credentials:
+   ```
+   DB_HOST=localhost
+   DB_USER=root
+   DB_PASSWORD=your_password
+   DB_NAME=ccsblogs
+   JWT_SECRET=change-this-to-random-secret
+   ```
 
-🔐 Secure Access - Session-based authentication with protected administrative routes.
+4. **Import database**
+   - Use the existing `ccsblogs.sql` file to create your database
+   - Or use phpMyAdmin/MySQL Workbench to set up tables
 
-🎨 Consistent UI - Dark-themed sidebar with active-state tracking and intuitive icons.
+5. **Create admin account**
+   Run this SQL query to create an admin account:
+   ```sql
+   INSERT INTO admins (username, password) 
+   VALUES ('admin', '$2a$10$YourHashedPasswordHere');
+   ```
+   
+   Or use this Node.js script to hash a password:
+   ```javascript
+   const bcrypt = require('bcryptjs');
+   const password = 'your-password';
+   const hash = bcrypt.hashSync(password, 10);
+   console.log(hash);
+   ```
 
-Database & Backend
-💾 MySQL Persistence - Relational structure for efficient content retrieval.
+## 🏃 Running the Application
 
-🔄 Auto-Sync Ready - Script architecture prepared for RSS/Facebook API integration.
+**Development mode (with auto-restart):**
+```bash
+npm run dev
+```
 
-🖼️ Image Handling - Automated file naming and directory management for uploads.
+**Production mode:**
+```bash
+npm start
+```
 
-🚀 Optimized Queries - Fast year-based grouping for large archives.
+The server will start on `http://localhost:3000`
 
-🚀 Quick Start
-Prerequisites
-PHP (v7.4 or higher)
+## 📁 Project Structure
 
-MySQL Server
+```
+ccswebsite/
+├── config/
+│   └── database.js          # MySQL connection configuration
+├── middleware/
+│   ├── auth.js             # JWT authentication middleware
+│   └── upload.js           # Multer file upload configuration
+├── routes/
+│   ├── auth.js             # Authentication routes
+│   ├── posts.js            # Posts CRUD routes
+│   └── dashboard.js        # Dashboard statistics routes
+├── public/
+│   ├── html/               # HTML templates
+│   └── js/                 # Client-side JavaScript
+├── uploads/                # Uploaded images directory
+├── images/                 # Static images (logos, etc.)
+├── server.js              # Main Express server
+├── package.json           # Dependencies
+└── .env                   # Environment variables
+```
 
-Web Server (Apache/Nginx/XAMPP)
+## 🔌 API Endpoints
 
-Installation
-Clone the repository:
+### Authentication
+- `POST /api/auth/login` - Admin login
+- `POST /api/auth/logout` - Admin logout
 
-Configure Database:
+### Posts
+- `GET /api/posts` - Get all posts (with optional filters)
+- `GET /api/posts/home` - Get posts for home page
+- `GET /api/posts/archive` - Get posts grouped by year
+- `GET /api/posts/:id` - Get single post
+- `POST /api/posts` - Create new post (requires auth)
+- `PUT /api/posts/:id` - Update post (requires auth)
+- `DELETE /api/posts/:id` - Delete post (requires auth)
 
-Create a database named ccsblogs.
+### Dashboard
+- `GET /api/dashboard/stats` - Get statistics (requires auth)
 
-Import the provided database.sql file.
+## 🔐 Authentication
 
-Edit config.php with your credentials:
+The API uses JWT (JSON Web Tokens) for authentication. Include the token in the Authorization header:
 
-PHP
-$conn = mysqli_connect("localhost", "root", "password", "ccsblogs");
-Setup Uploads:
+```
+Authorization: Bearer <your-token>
+```
 
-Ensure the uploads/ folder exists and has write permissions.
+## 📝 Environment Variables
 
-Access the application:
+| Variable | Description | Default |
+|----------|-------------|---------|
+| `PORT` | Server port | 3000 |
+| `DB_HOST` | MySQL host | localhost |
+| `DB_USER` | MySQL username | root |
+| `DB_PASSWORD` | MySQL password | (empty) |
+| `DB_NAME` | Database name | ccsblogs |
+| `JWT_SECRET` | JWT secret key | (required) |
+| `JWT_EXPIRE` | Token expiration | 7d |
+| `MAX_FILE_SIZE` | Max upload size (bytes) | 5242880 |
 
-Public Site: http://localhost/ccs-system/index.php
+## 🎨 Frontend Pages
 
-Admin Dashboard: http://localhost/ccs-system/admindashboard.php
+- `/` or `/index.html` - Home page
+- `/archive.html` - Post archive
+- `/adminlogin.html` - Admin login
+- `/admin.html` - Create new post
+- `/admindashboard.html` - Admin dashboard
+- `/manageposts.html` - Manage posts
+- `/editpost.html` - Edit post
 
-📁 Project Structure
-Plaintext
-├── uploads/                # Store for published images
-├── images/                 # CSS, JS, and brand logos
-├── config.php              # Database connection settings
-├── header.php              # Global navigation component
-├── sidebar.php             # Admin navigation component
-├── index.php               # Public landing page
-├── archive.php             # Historical post records
-├── admin.php               # Post creation form
-├── manageposts.php         # Admin content list
-├── delete.php              # Delete function handler
-├── editpost.php            # Edit post feature handler
-├── upload.php              # Upload feature handler
-├── admindashboard.php      # Stats and overview
-├── adminlogin.php          # Login page for Admin
-└── logout.php              # Session destruction
-🎯 Quality of Life Features
-For Users
-Stop-on-Close Video: Iframe embeds automatically stop playing when the modal is closed to prevent background noise.
+## 🛡️ Security Features
 
-Interactive Previews: Visual "Play" indicators on archive cards for video content.
+- Password hashing with bcrypt
+- JWT token authentication
+- File upload validation
+- SQL injection prevention with parameterized queries
+- CORS configuration
+- Environment variable protection
 
-Smooth Navigation: Zero-lag filtering between academic years in the archive.
+## 📦 Dependencies
 
-For Admins
-Activity Logging: Quick-view of the last 5 posts directly on the dashboard.
+- **express**: Web framework
+- **mysql2**: MySQL database driver
+- **bcryptjs**: Password hashing
+- **jsonwebtoken**: JWT authentication
+- **multer**: File upload handling
+- **cors**: Cross-origin resource sharing
+- **dotenv**: Environment variable management
+- **express-validator**: Input validation
 
-Visual Feedback: Color-coded status badges for different post categories.
+## 🐛 Troubleshooting
 
-Safety Checks: Confirmation prompts before deleting content or logging out.
+**Database connection issues:**
+- Verify MySQL is running
+- Check credentials in `.env`
+- Ensure database exists
 
-🛠️ Technologies Used
-Backend: PHP 8.x
+**File upload issues:**
+- Check `uploads/` directory exists and has write permissions
+- Verify file size limits in `.env`
 
-Database: MySQL
+**Authentication issues:**
+- Ensure JWT_SECRET is set in `.env`
+- Check token is included in Authorization header
 
-Frontend: Tailwind CSS, Alpine.js (for modals)
+## 📄 License
 
-Icons: Font Awesome 6.0
-
-Animation: Tailwind Animate Plugin
-
-👨‍💻 Credits
-Developed by: Chris Ferrer
-
-Deployed by: Michael Angelo Cantara
-
-Institution: UPHSD - Molino Campus
-
-Department: College of Computing Studies
-
-Year: 2026
-
-📄 License
-This system is developed for the UPHSD - Molino Campus CCS Department.
-
-Made with ❤️ for the CCS Department.
+MIT

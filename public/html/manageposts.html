@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <title>Manage Posts - CCS Admin</title>
+</head>
+<body class="bg-gray-100 flex">
+    
+    <!-- Sidebar will be injected here -->
+    <div id="sidebar-container"></div>
+
+    <div class="flex-1 ml-64 p-10">
+        <div class="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
+            <div class="p-6 border-b border-gray-100">
+                <div class="flex justify-between items-center mb-6">
+                    <div>
+                        <h2 class="text-2xl font-bold text-gray-800">Manage Content</h2>
+                        <p class="text-sm text-gray-500">Edit or remove your published updates</p>
+                    </div>
+                    <a href="/admin.html" class="bg-blue-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-blue-700 transition shadow-lg shadow-blue-100">+ New Post</a>
+                </div>
+
+                <form id="filter-form" class="flex flex-wrap gap-4 items-end bg-gray-50 p-4 rounded-xl border border-gray-100">
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-gray-400 mb-1 tracking-widest">Category</label>
+                        <select name="category" id="category-filter" class="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none min-w-[150px]">
+                            <option value="">All Categories</option>
+                            <option value="Announcement">Announcement</option>
+                            <option value="Event">Event</option>
+                            <option value="Happenings">Happenings</option>
+                            <option value="Photo Gallery">Photo Gallery</option>
+                        </select>
+                    </div>
+
+                    <div>
+                        <label class="block text-[10px] font-black uppercase text-gray-400 mb-1 tracking-widest">Post Date</label>
+                        <input type="date" name="date" id="date-filter" class="bg-white border border-gray-200 rounded-lg px-3 py-2 text-sm focus:ring-2 focus:ring-blue-500 outline-none">
+                    </div>
+
+                    <div class="flex gap-2">
+                        <button type="submit" class="bg-gray-800 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-900 transition">
+                            <i class="fas fa-filter mr-2"></i>Filter
+                        </button>
+                        <button type="button" id="clear-filters" class="hidden bg-white border border-gray-200 text-gray-500 px-4 py-2 rounded-lg text-sm font-bold hover:bg-gray-100 transition">
+                            Clear
+                        </button>
+                    </div>
+                </form>
+            </div>
+            
+            <table class="w-full text-left border-collapse">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="py-4 px-6 text-xs font-black text-gray-400 uppercase tracking-widest text-center">Status</th>
+                        <th class="py-4 px-6 text-xs font-black text-gray-400 uppercase tracking-widest">Preview</th>
+                        <th class="py-4 px-6 text-xs font-black text-gray-400 uppercase tracking-widest">Post Details</th>
+                        <th class="py-4 px-6 text-xs font-black text-gray-400 uppercase tracking-widest">Category</th>
+                        <th class="py-4 px-6 text-xs font-black text-gray-400 uppercase tracking-widest text-center">Actions</th>
+                    </tr>
+                </thead>
+                <tbody id="posts-table" class="divide-y divide-gray-100">
+                    <!-- Posts will be loaded here -->
+                </tbody>
+            </table>
+
+            <div id="no-results" class="p-20 text-center hidden">
+                <i class="fas fa-search text-gray-200 text-6xl mb-4"></i>
+                <p class="text-gray-400 font-medium">No results match your filters.</p>
+                <button onclick="clearFilters()" class="text-blue-600 text-sm font-bold mt-2 inline-block hover:underline">Reset all filters</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="/js/utils/auth.js"></script>
+    <script src="/js/components/sidebar.js"></script>
+    <script src="/js/manageposts.js"></script>
+</body>
+</html>
