@@ -1,6 +1,6 @@
 const express = require('express');
 const Post = require('../models/Post');
-const authMiddleware = require('../middleware/auth');
+const authMiddleware = require('../middleware/auth.middleware');
 
 const router = express.Router();
 

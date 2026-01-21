@@ -1,7 +1,7 @@
 const express = require('express');
 const Post = require('../models/Post');
-const authMiddleware = require('../middleware/auth');
-const upload = require('../middleware/upload');
+const authMiddleware = require('../middleware/auth.middleware');
+const upload = require('../middleware/upload.middleware');
 const fs = require('fs').promises;
 const path = require('path');
 
