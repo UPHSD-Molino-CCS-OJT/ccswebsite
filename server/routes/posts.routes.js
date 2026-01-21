@@ -2,10 +2,40 @@ const express = require('express');
 const Post = require('../models/Post');
 const authMiddleware = require('../middleware/auth.middleware');
 const upload = require('../middleware/upload.middleware');
-const fs = require('fs').promises;
-const path = require('path');
+const cloudinary = require('../config/cloudinary');
 
 const router = express.Router();
+
+// Helper function to upload image to Cloudinary
+async function uploadToCloudinary(fileBuffer, publicId) {
+    return new Promise((resolve, reject) => {
+        const uploadStream = cloudinary.uploader.upload_stream(
+            {
+                folder: 'ccs-posts',
+                public_id: publicId,
+                resource_type: 'image',
+                fetch_format: 'auto',
+                quality: 'auto'
+            },
+            (error, result) => {
+                if (error) reject(error);
+                else resolve(result);
+            }
+        );
+        uploadStream.end(fileBuffer);
+    });
+}
+
+// Helper function to destroy image from Cloudinary
+async function destroyFromCloudinary(publicId) {
+    try {
+        const result = await cloudinary.uploader.destroy(publicId);
+        return result;
+    } catch (error) {
+        console.error('Cloudinary destroy error:', error);
+        throw error;
+    }
+}
 
 // @route   GET /api/posts
 // @desc    Get all posts with optional filters
@@ -149,8 +179,18 @@ router.post('/', authMiddleware, upload.single('image'), async (req, res) => {
         
         const postTitle = title && title.trim() ? title : 'CCS Updates';
         const postCategory = category || 'Announcement';
-        const imagePath = req.file ? req.file.filename : null;
         const isSpecial = is_special === '1' || is_special === 'true' ? true : false;
+
+        let imagePath = null;
+        let cloudinaryPublicId = null;
+
+        // Upload image to Cloudinary if provided
+        if (req.file) {
+            const uniqueId = `post_${Date.now()}_${Math.round(Math.random() * 1E9)}`;
+            const uploadResult = await uploadToCloudinary(req.file.buffer, uniqueId);
+            imagePath = uploadResult.secure_url;
+            cloudinaryPublicId = uploadResult.public_id;
+        }
 
         const newPost = new Post({
             title: postTitle,
@@ -158,6 +198,7 @@ router.post('/', authMiddleware, upload.single('image'), async (req, res) => {
             content: content || '',
             embed_link: embed_link || '',
             image_path: imagePath,
+            cloudinary_id: cloudinaryPublicId,
             is_special: isSpecial
         });
 
@@ -171,10 +212,6 @@ router.post('/', authMiddleware, upload.single('image'), async (req, res) => {
 
     } catch (error) {
         console.error('Create post error:', error);
-        // Delete uploaded file if post creation failed
-        if (req.file) {
-            await fs.unlink(req.file.path).catch(err => console.error('File cleanup error:', err));
-        }
         res.status(500).json({ message: 'Error creating post' });
     }
 });
@@ -200,13 +237,20 @@ router.put('/:id', authMiddleware, upload.single('new_image'), async (req, res) 
         
         // Handle image update
         let imagePath = existingPost.image_path;
+        let cloudinaryPublicId = existingPost.cloudinary_id;
+
         if (req.file) {
-            imagePath = req.file.filename;
-            // Delete old image if exists
-            if (existingPost.image_path) {
-                const oldImagePath = path.join('uploads', existingPost.image_path);
-                await fs.unlink(oldImagePath).catch(err => console.error('Old file cleanup error:', err));
+            // Delete old image from Cloudinary if exists
+            if (existingPost.cloudinary_id) {
+                await destroyFromCloudinary(existingPost.cloudinary_id)
+                    .catch(err => console.error('Old image cleanup error:', err));
             }
+
+            // Upload new image to Cloudinary
+            const uniqueId = `post_${Date.now()}_${Math.round(Math.random() * 1E9)}`;
+            const uploadResult = await uploadToCloudinary(req.file.buffer, uniqueId);
+            imagePath = uploadResult.secure_url;
+            cloudinaryPublicId = uploadResult.public_id;
         }
 
         existingPost.title = postTitle;
@@ -214,6 +258,7 @@ router.put('/:id', authMiddleware, upload.single('new_image'), async (req, res) 
         existingPost.content = content || '';
         existingPost.embed_link = embed_link || '';
         existingPost.image_path = imagePath;
+        existingPost.cloudinary_id = cloudinaryPublicId;
         existingPost.is_special = isSpecial;
 
         await existingPost.save();
@@ -225,10 +270,6 @@ router.put('/:id', authMiddleware, upload.single('new_image'), async (req, res) 
 
     } catch (error) {
         console.error('Update post error:', error);
-        // Delete uploaded file if update failed
-        if (req.file) {
-            await fs.unlink(req.file.path).catch(err => console.error('File cleanup error:', err));
-        }
         res.status(500).json({ message: 'Error updating post' });
     }
 });
@@ -247,10 +288,10 @@ router.delete('/:id', authMiddleware, async (req, res) => {
             return res.status(404).json({ message: 'Post not found' });
         }
 
-        // Delete image file if exists
-        if (post.image_path) {
-            const imagePath = path.join('uploads', post.image_path);
-            await fs.unlink(imagePath).catch(err => console.error('File deletion error:', err));
+        // Delete image from Cloudinary if exists
+        if (post.cloudinary_id) {
+            await destroyFromCloudinary(post.cloudinary_id)
+                .catch(err => console.error('Image deletion error:', err));
         }
 
         // Delete post from database
