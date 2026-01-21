@@ -1,28 +1,28 @@
-const mysql = require('mysql2');
+const mongoose = require('mongoose');
 require('dotenv').config();
 
-// Create connection pool
-const pool = mysql.createPool({
-    host: process.env.DB_HOST || 'localhost',
-    user: process.env.DB_USER || 'root',
-    password: process.env.DB_PASSWORD || '',
-    database: process.env.DB_NAME || 'ccsblogs',
-    waitForConnections: true,
-    connectionLimit: 10,
-    queueLimit: 0
-});
+const connectDB = async () => {
+    try {
+        const conn = await mongoose.connect(process.env.MONGODB_URI, {
+            // Options for production
+            serverSelectionTimeoutMS: 5000,
+            socketTimeoutMS: 45000,
+        });
 
-// Promisify for async/await usage
-const promisePool = pool.promise();
-
-// Test connection
-pool.getConnection((err, connection) => {
-    if (err) {
-        console.error('❌ Database connection failed:', err.message);
-        return;
+        console.log(`✅ MongoDB connected: ${conn.connection.host}`);
+    } catch (error) {
+        console.error('❌ MongoDB connection failed:', error.message);
+        process.exit(1);
     }
-    console.log('✅ Database connected successfully');
-    connection.release();
+};
+
+// Handle connection events
+mongoose.connection.on('disconnected', () => {
+    console.log('⚠️ MongoDB disconnected');
 });
 
-module.exports = promisePool;
+mongoose.connection.on('error', (err) => {
+    console.error('❌ MongoDB error:', err.message);
+});
+
+module.exports = connectDB;

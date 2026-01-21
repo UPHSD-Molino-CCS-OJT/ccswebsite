@@ -1,7 +1,7 @@
 const express = require('express');
 const bcrypt = require('bcryptjs');
 const jwt = require('jsonwebtoken');
-const db = require('../config/database');
+const Admin = require('../models/Admin');
 
 const router = express.Router();
 
@@ -18,16 +18,11 @@ router.post('/login', async (req, res) => {
         }
 
         // Check if user exists
-        const [users] = await db.query(
-            'SELECT * FROM admins WHERE username = ?',
-            [username]
-        );
+        const user = await Admin.findOne({ username });
 
-        if (users.length === 0) {
+        if (!user) {
             return res.status(401).json({ message: 'Invalid credentials' });
         }
-
-        const user = users[0];
 
         // Verify password
         const isMatch = await bcrypt.compare(password, user.password);
@@ -38,7 +33,7 @@ router.post('/login', async (req, res) => {
 
         // Create JWT token
         const token = jwt.sign(
-            { id: user.id, username: user.username },
+            { id: user._id, username: user.username },
             process.env.JWT_SECRET,
             { expiresIn: process.env.JWT_EXPIRE || '7d' }
         );
@@ -47,7 +42,7 @@ router.post('/login', async (req, res) => {
             success: true,
             token,
             user: {
-                id: user.id,
+                id: user._id,
                 username: user.username
             }
         });

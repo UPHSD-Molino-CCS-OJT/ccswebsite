@@ -1,5 +1,5 @@
 const express = require('express');
-const db = require('../config/database');
+const Post = require('../models/Post');
 const authMiddleware = require('../middleware/auth');
 
 const router = express.Router();
@@ -10,28 +10,42 @@ const router = express.Router();
 router.get('/stats', authMiddleware, async (req, res) => {
     try {
         // Total posts count
-        const [totalResult] = await db.query('SELECT COUNT(*) as total FROM posts');
-        const totalPosts = totalResult[0].total;
+        const totalPosts = await Post.countDocuments();
 
         // Featured posts count
-        const [featuredResult] = await db.query('SELECT COUNT(*) as total FROM posts WHERE is_special = 1');
-        const featuredPosts = featuredResult[0].total;
+        const featuredPosts = await Post.countDocuments({ is_special: true });
 
         // Posts with embeds count
-        const [embedResult] = await db.query(
-            "SELECT COUNT(*) as total FROM posts WHERE embed_link IS NOT NULL AND embed_link != ''"
-        );
-        const embedPosts = embedResult[0].total;
+        const embedPosts = await Post.countDocuments({
+            embed_link: { $ne: '', $exists: true }
+        });
 
         // Category breakdown
-        const [categories] = await db.query(
-            'SELECT category, COUNT(*) as count FROM posts GROUP BY category ORDER BY count DESC'
-        );
+        const categories = await Post.aggregate([
+            {
+                $group: {
+                    _id: '$category',
+                    count: { $sum: 1 }
+                }
+            },
+            {
+                $sort: { count: -1 }
+            },
+            {
+                $project: {
+                    _id: 0,
+                    category: '$_id',
+                    count: 1
+                }
+            }
+        ]);
 
         // Recent posts (last 5)
-        const [recentPosts] = await db.query(
-            'SELECT title, created_at, category FROM posts ORDER BY created_at DESC LIMIT 5'
-        );
+        const recentPosts = await Post.find()
+            .select('title createdAt category')
+            .sort({ createdAt: -1 })
+            .limit(5)
+            .lean();
 
         res.json({
             totalPosts,

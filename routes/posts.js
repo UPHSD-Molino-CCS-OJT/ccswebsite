@@ -1,5 +1,5 @@
 const express = require('express');
-const db = require('../config/database');
+const Post = require('../models/Post');
 const authMiddleware = require('../middleware/auth');
 const upload = require('../middleware/upload');
 const fs = require('fs').promises;
@@ -14,27 +14,20 @@ router.get('/', async (req, res) => {
     try {
         const { category, date } = req.query;
         
-        let query = 'SELECT * FROM posts';
-        const conditions = [];
-        const params = [];
+        const query = {};
 
         if (category) {
-            conditions.push('category = ?');
-            params.push(category);
+            query.category = category;
         }
 
         if (date) {
-            conditions.push('DATE(created_at) = ?');
-            params.push(date);
+            const startDate = new Date(date);
+            const endDate = new Date(date);
+            endDate.setDate(endDate.getDate() + 1);
+            query.createdAt = { $gte: startDate, $lt: endDate };
         }
 
-        if (conditions.length > 0) {
-            query += ' WHERE ' + conditions.join(' AND ');
-        }
-
-        query += ' ORDER BY created_at DESC';
-
-        const [posts] = await db.query(query, params);
+        const posts = await Post.find(query).sort({ createdAt: -1 }).lean();
         res.json(posts);
 
     } catch (error) {
@@ -49,30 +42,36 @@ router.get('/', async (req, res) => {
 router.get('/home', async (req, res) => {
     try {
         // Get featured posts
-        const [featured] = await db.query(
-            'SELECT * FROM posts WHERE is_special = 1 ORDER BY created_at DESC'
-        );
+        const featured = await Post.find({ is_special: true })
+            .sort({ createdAt: -1 })
+            .lean();
 
         // Get featured post IDs to exclude from latest
-        const featuredIds = featured.map(p => p.id);
-        const excludeList = featuredIds.length > 0 ? featuredIds.join(',') : '0';
+        const featuredIds = featured.map(p => p._id);
 
         // Get latest posts (excluding featured, Photo Gallery, and Happenings)
-        const [latest] = await db.query(
-            `SELECT * FROM posts 
-             WHERE id NOT IN (${excludeList}) 
-             AND category NOT IN ('Photo Gallery', 'Happenings') 
-             AND (embed_link IS NULL OR embed_link = '') 
-             ORDER BY created_at DESC LIMIT 6`
-        );
+        const latest = await Post.find({
+            _id: { $nin: featuredIds },
+            category: { $nin: ['Photo Gallery', 'Happenings'] },
+            $or: [
+                { embed_link: { $exists: false } },
+                { embed_link: '' }
+            ]
+        })
+        .sort({ createdAt: -1 })
+        .limit(6)
+        .lean();
 
         // Get happenings and gallery
-        const [happenings] = await db.query(
-            `SELECT * FROM posts 
-             WHERE category IN ('Photo Gallery', 'Happenings') 
-             OR (embed_link IS NOT NULL AND embed_link != '')
-             ORDER BY created_at DESC LIMIT 8`
-        );
+        const happenings = await Post.find({
+            $or: [
+                { category: { $in: ['Photo Gallery', 'Happenings'] } },
+                { embed_link: { $ne: '', $exists: true } }
+            ]
+        })
+        .sort({ createdAt: -1 })
+        .limit(8)
+        .lean();
 
         res.json({
             featured,
@@ -91,25 +90,28 @@ router.get('/home', async (req, res) => {
 // @access  Public
 router.get('/archive', async (req, res) => {
     try {
-        // Get distinct years
-        const [yearsResult] = await db.query(
-            'SELECT DISTINCT YEAR(created_at) as year FROM posts ORDER BY year DESC'
-        );
+        // Get all posts sorted by date
+        const allPosts = await Post.find()
+            .sort({ createdAt: -1 })
+            .lean();
 
-        const years = [];
+        // Group posts by year
+        const yearMap = {};
+        allPosts.forEach(post => {
+            const year = new Date(post.createdAt).getFullYear();
+            if (!yearMap[year]) {
+                yearMap[year] = [];
+            }
+            yearMap[year].push(post);
+        });
 
-        for (const yearRow of yearsResult) {
-            const year = yearRow.year;
-            const [posts] = await db.query(
-                'SELECT * FROM posts WHERE YEAR(created_at) = ? ORDER BY created_at DESC',
-                [year]
-            );
-            
-            years.push({
-                year,
-                posts
-            });
-        }
+        // Convert to array and sort by year descending
+        const years = Object.keys(yearMap)
+            .sort((a, b) => b - a)
+            .map(year => ({
+                year: parseInt(year),
+                posts: yearMap[year]
+            }));
 
         res.json({ years });
 
@@ -124,16 +126,13 @@ router.get('/archive', async (req, res) => {
 // @access  Public
 router.get('/:id', async (req, res) => {
     try {
-        const [posts] = await db.query(
-            'SELECT * FROM posts WHERE id = ?',
-            [req.params.id]
-        );
+        const post = await Post.findById(req.params.id).lean();
 
-        if (posts.length === 0) {
+        if (!post) {
             return res.status(404).json({ message: 'Post not found' });
         }
 
-        res.json(posts[0]);
+        res.json(post);
 
     } catch (error) {
         console.error('Get post error:', error);
@@ -151,18 +150,23 @@ router.post('/', authMiddleware, upload.single('image'), async (req, res) => {
         const postTitle = title && title.trim() ? title : 'CCS Updates';
         const postCategory = category || 'Announcement';
         const imagePath = req.file ? req.file.filename : null;
-        const isSpecial = is_special === '1' || is_special === 'true' ? 1 : 0;
+        const isSpecial = is_special === '1' || is_special === 'true' ? true : false;
 
-        const [result] = await db.query(
-            `INSERT INTO posts (title, category, content, embed_link, image_path, is_special, created_at) 
-             VALUES (?, ?, ?, ?, ?, ?, NOW())`,
-            [postTitle, postCategory, content || '', embed_link || '', imagePath, isSpecial]
-        );
+        const newPost = new Post({
+            title: postTitle,
+            category: postCategory,
+            content: content || '',
+            embed_link: embed_link || '',
+            image_path: imagePath,
+            is_special: isSpecial
+        });
+
+        await newPost.save();
 
         res.status(201).json({
             success: true,
             message: 'Post created successfully',
-            postId: result.insertId
+            postId: newPost._id
         });
 
     } catch (error) {
@@ -184,17 +188,15 @@ router.put('/:id', authMiddleware, upload.single('new_image'), async (req, res) 
         const { title, category, content, embed_link, is_special } = req.body;
 
         // Get existing post
-        const [existingPosts] = await db.query('SELECT * FROM posts WHERE id = ?', [id]);
+        const existingPost = await Post.findById(id);
         
-        if (existingPosts.length === 0) {
+        if (!existingPost) {
             return res.status(404).json({ message: 'Post not found' });
         }
-
-        const existingPost = existingPosts[0];
         
         const postTitle = title && title.trim() ? title : 'CCS Updates';
         const postCategory = category || 'Announcement';
-        const isSpecial = is_special === '1' || is_special === 'true' ? 1 : 0;
+        const isSpecial = is_special === '1' || is_special === 'true' ? true : false;
         
         // Handle image update
         let imagePath = existingPost.image_path;
@@ -207,12 +209,14 @@ router.put('/:id', authMiddleware, upload.single('new_image'), async (req, res) 
             }
         }
 
-        await db.query(
-            `UPDATE posts 
-             SET title = ?, category = ?, content = ?, embed_link = ?, image_path = ?, is_special = ?
-             WHERE id = ?`,
-            [postTitle, postCategory, content || '', embed_link || '', imagePath, isSpecial, id]
-        );
+        existingPost.title = postTitle;
+        existingPost.category = postCategory;
+        existingPost.content = content || '';
+        existingPost.embed_link = embed_link || '';
+        existingPost.image_path = imagePath;
+        existingPost.is_special = isSpecial;
+
+        await existingPost.save();
 
         res.json({
             success: true,
@@ -237,13 +241,11 @@ router.delete('/:id', authMiddleware, async (req, res) => {
         const { id } = req.params;
 
         // Get post to find image
-        const [posts] = await db.query('SELECT image_path FROM posts WHERE id = ?', [id]);
+        const post = await Post.findById(id);
         
-        if (posts.length === 0) {
+        if (!post) {
             return res.status(404).json({ message: 'Post not found' });
         }
-
-        const post = posts[0];
 
         // Delete image file if exists
         if (post.image_path) {
@@ -252,7 +254,7 @@ router.delete('/:id', authMiddleware, async (req, res) => {
         }
 
         // Delete post from database
-        await db.query('DELETE FROM posts WHERE id = ?', [id]);
+        await Post.findByIdAndDelete(id);
 
         res.json({
             success: true,
