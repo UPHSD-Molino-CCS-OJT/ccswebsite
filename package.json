@@ -2,11 +2,11 @@
   "name": "ccs-website",
   "version": "1.0.0",
   "description": "CCS Department Portal - Node.js Backend",
-  "main": "api/index.js",
+  "main": "server/server.js",
   "scripts": {
-    "start": "node api/index.js",
-    "dev": "nodemon api/index.js",
-    "start:legacy": "node server.js",
+    "start": "node server/server.js",
+    "dev": "nodemon server/server.js",
+    "start:legacy": "node api/index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
   "keywords": [
